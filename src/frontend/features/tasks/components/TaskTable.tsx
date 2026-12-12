@@ -16,13 +16,14 @@ import { TaskDetailDialog } from "./TaskDetailDialog";
 interface TaskTableProps {
   tasks: TaskResponse[];
   caption: string;
-  onDeleted: () => void;
+  onChanged: () => void;
 }
 
-const headCell = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500";
+const headCell =
+  "sticky top-[var(--filters-h,0px)] z-10 bg-slate-50 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500";
 
-export function TaskTable({ tasks, caption, onDeleted }: TaskTableProps) {
-  const [selected, setSelected] = useState<TaskResponse | null>(null);
+export function TaskTable({ tasks, caption, onChanged }: TaskTableProps) {
+  const [selected, setSelected] = useState<{ task: TaskResponse; edit: boolean } | null>(null);
   const [toDelete, setToDelete] = useState<TaskResponse | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export function TaskTable({ tasks, caption, onDeleted }: TaskTableProps) {
     try {
       await taskService.remove(toDelete.id);
       setToDelete(null);
-      onDeleted();
+      onChanged();
     } catch (cause) {
       setToDelete(null);
       setError(cause instanceof ApiError ? cause.message : "Could not delete the task.");
@@ -50,7 +51,7 @@ export function TaskTable({ tasks, caption, onDeleted }: TaskTableProps) {
           <ErrorMessage message={error} />
         </div>
       ) : null}
-      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div className="rounded-xl max-lg:overflow-x-auto border border-slate-200 bg-white shadow-sm">
         <table className="w-full min-w-[48rem] border-collapse">
           <caption className="visually-hidden">{caption}</caption>
           <thead className="border-b border-slate-200 bg-slate-50">
@@ -84,7 +85,7 @@ export function TaskTable({ tasks, caption, onDeleted }: TaskTableProps) {
                 <td className="px-4 py-3">
                   <button
                     type="button"
-                    onClick={() => setSelected(task)}
+                    onClick={() => setSelected({ task, edit: false })}
                     className="cursor-pointer text-left font-semibold text-blue-700 hover:underline"
                   >
                     {task.title}
@@ -105,10 +106,10 @@ export function TaskTable({ tasks, caption, onDeleted }: TaskTableProps) {
                 </td>
                 <td className="px-4 py-3 text-right">
                   <TaskActionsMenu
-                    taskId={task.id}
                     taskTitle={task.title}
                     canEdit={task.permissions.canEdit}
                     canDelete={task.permissions.canDelete}
+                    onEdit={() => setSelected({ task, edit: true })}
                     onDelete={() => setToDelete(task)}
                   />
                 </td>
@@ -117,7 +118,15 @@ export function TaskTable({ tasks, caption, onDeleted }: TaskTableProps) {
           </tbody>
         </table>
       </div>
-      <TaskDetailDialog task={selected} onClose={() => setSelected(null)} />
+      {selected ? (
+        <TaskDetailDialog
+          key={selected.task.id}
+          task={selected.task}
+          startEditing={selected.edit}
+          onClose={() => setSelected(null)}
+          onSaved={onChanged}
+        />
+      ) : null}
       <ConfirmDialog
         open={toDelete !== null}
         title="Delete this task?"

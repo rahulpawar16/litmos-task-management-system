@@ -35,7 +35,7 @@ export function TaskFilters({
 }: TaskFiltersProps) {
   return (
     <form
-      className="mb-4 flex flex-wrap items-end gap-x-3 gap-y-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm"
+      className="flex flex-wrap items-end gap-x-3 gap-y-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm"
       onSubmit={(e) => e.preventDefault()}
       aria-label="Task filters"
     >
