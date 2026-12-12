@@ -9,7 +9,7 @@ Features: register/login, task CRUD with status/priority, filter/sort/paging, so
 | Frontend (`src/frontend`) | Next.js 16 (App Router), React 19, TypeScript, CSS Modules |
 | Backend (`src/backend`) | ASP.NET Core Web API, C#, .NET 10, EF Core 10 |
 | Database | SQL Server (Windows authentication) |
-| Tests | xUnit, `WebApplicationFactory`, Jest (2 components), Playwright (later) |
+| Tests | xUnit, `WebApplicationFactory`, Jest (2 components); Playwright E2E not yet implemented |
 
 Requirements, architecture and decisions live in [`docs/`](docs) (start with `docs/requirements/PRD.md` and `docs/architecture/System-Architecture.md`). Project rules for Claude Code: [`CLAUDE.md`](CLAUDE.md).
 
@@ -129,6 +129,49 @@ cd src/frontend; npm run lint; npm run typecheck; npm run format:check; npm test
 | CORS | `Cors:AllowedOrigins` (empty = disabled; the browser talks only to Next.js) |
 | Logging | `Logging` section; JSON console output |
 | Frontend | `src/frontend/.env.local` from `.env.example` (`BACKEND_BASE_URL`, `SESSION_COOKIE_NAME`; never `NEXT_PUBLIC_` secrets) |
+
+## API documentation
+
+Contract of record: [`docs/architecture/API-Contracts.md`](docs/architecture/API-Contracts.md). In Development, Swagger UI is at <http://localhost:5080/swagger> (OpenAPI document: `/openapi/v1.json`). All endpoints except register, login and `/health` require `Authorization: Bearer <jwt>`.
+
+| Method and route | Purpose | Access |
+|---|---|---|
+| `POST /api/auth/register`, `POST /api/auth/login` | Register (role is always `User`); log in | Anonymous (rate-limited) |
+| `GET /api/auth/me` | Current user | Signed in |
+| `GET /api/users/lookup` | Active users for the assignee picker | Signed in |
+| `POST /api/users` | Add a user | Admin |
+| `GET /api/tasks` | List: `status`, `priority`, `assignedToUserId`, `assignedToMe`, `projectType`, `sortBy`, `sortDirection`, `page`, `pageSize` (max 100) | Signed in |
+| `GET /api/tasks/summary` | Counts by status, priority, project type, assigned to me | Signed in |
+| `GET/POST /api/tasks`, `GET/PUT/DELETE /api/tasks/{id}`, `PATCH /api/tasks/{id}/status` | Task CRUD and status (edit: creator, assignee or Admin; delete: creator or Admin) | Signed in |
+
+Errors are ProblemDetails with `code`, `errors` and `traceId`. The browser never calls the API directly; it goes through the Next.js `/bff/*` proxy.
+
+## Database instructions
+
+- Database `TaskManagement_Dev` on `.\SQLEXPRESS2022`, Windows authentication. Schema comes only from EF Core migrations; see [`docs/database/`](docs/database/Database-Implementation.md).
+- Apply migrations: `dotnet run --project src/backend/TaskManagement.Api -- --migrate`. Seed: `-- --seed --demo` (safe to re-run; no duplicates).
+- Review a migration as SQL before applying: `dotnet ef migrations script --project src/backend/TaskManagement.Infrastructure --startup-project src/backend/TaskManagement.Api`.
+- Check the model matches migrations: `dotnet ef migrations has-pending-model-changes --project src/backend/TaskManagement.Infrastructure --startup-project src/backend/TaskManagement.Api`.
+- Reset the dev data: drop `TaskManagement_Dev`, then run `--migrate` and `--seed --demo` again.
+- Integration tests create and drop their own `TaskManagement_Test_<guid>` databases and never touch the dev database.
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `--migrate` fails with "CREATE DATABASE permission denied" | Your Windows login needs the `dbcreator` role (see `docs/environment/Setup-Instructions.md` step 3). |
+| Cannot connect to SQL Server | Check the instance name and that the service is running; edit the connection string in `appsettings.Development.json`. |
+| API will not start: signing key error | Outside Development set `Jwt__SigningKey` (32+ characters). In Development it comes from `appsettings.Development.json`. |
+| Port 5080 or 3000 already in use | Stop the old process (see "Stop the application"). |
+| Login page shows a network or 502 error | The API is not running, or `BACKEND_BASE_URL` in `src/frontend/.env.local` is wrong (default `http://localhost:5080`). |
+| Every page redirects to `/login` | The session cookie expired (60 min, no refresh) or `SESSION_COOKIE_NAME` differs from `.env.example`. Sign in again. |
+| `429 rate_limited` on login | Too many attempts in the window; wait for the `Retry-After` seconds. |
+| Cannot sign in as a demo user | Passwords are set at first seed only. Check `src/backend/TaskManagement.Api/.local/dev-seed-credentials.txt`, or reset the dev DB (above). |
+| `npm run format:check` fails | Known: `styles/globals.css` is not Prettier-formatted. Run `npx prettier --write styles/globals.css`. |
+
+## Final validation and handover
+
+Last full run (2026-12-12): build 0 warnings/errors; 121 unit + 142 integration + 8 Jest tests passing; lint, typecheck and `npm run build` clean. Acceptance status, known gaps and the Git checklist: [`docs/Handover.md`](docs/Handover.md); evidence: `docs/requirements/Acceptance-Criteria.md`.
 
 ## Git
 

@@ -99,3 +99,14 @@ Test levels: **U** = xUnit unit, **I** = integration, **E** = end-to-end, **J** 
 | AC-33, 34, 35 (I part; M code review not done by QA), 36 | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~TaskSummary"` | Passed (part of full run: 142/142) | 2026-12-12 |
 | Rate limiting (not an AC) | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~RateLimitTests"` | Passed: 4th login in the window returns 429 `rate_limited` with Retry-After | 2026-12-12 |
 | AC-50 (backend portion only) | `dotnet test TaskManagement.sln` | UnitTests: Passed 14, Failed 0, Skipped 0. IntegrationTests: Passed 142, Failed 0, Skipped 0. No `TaskManagement_Test_*` databases left. npm/E2E not run | 2026-12-12 |
+| AC-01..26, 33..36, 47 (U+I) | `dotnet test TaskManagement.sln` after adding Application unit tests | UnitTests: Passed 121, Failed 0, Skipped 0. IntegrationTests: Passed 142, Failed 0, Skipped 0 | 2026-12-12 |
+| AC-44 | `cd src/frontend; npm test` | 2 suites, 8 tests passed, 0 failed | 2026-12-12 |
+| Build / static checks | `dotnet build TaskManagement.sln`; `npm run lint`; `npm run typecheck`; `npm run build`; `dotnet ef migrations has-pending-model-changes` | 0 warnings, 0 errors; lint and typecheck clean; 11 routes built; no pending model changes. `npm run format:check` **fails** on `styles/globals.css` (formatting only) | 2026-12-12 |
+| AC-29, 36, 38, 40, 48 (partial, smoke) | Ran API (`:5080`) and web (`:3000`); curl: health 200; anonymous `/dashboard` 307 to `/login?returnUrl=%2Fdashboard`; `/api/projects` and `/projects` 404 when signed in; User on `POST /api/users` 403; User on `/users/create` shows forbidden; `/openapi/v1.json` 200 and `/swagger/index.html` 200 | As listed. Anonymous `/projects` redirects to login (404 only after sign-in) | 2026-12-12 |
+| AC-32, 41 (M, grep) | `git grep` for `projectId` in `src/frontend`; `git grep "fetch("` | No project id. `fetch` only in `services/apiClient.ts` and the server-side BFF proxy `app/bff/_lib/bff.ts` | 2026-12-12 |
+| AC-33, 45 (live DB) | Signed in as seeded users against `TaskManagement_Dev`; `GET /api/tasks/summary` | 13 tasks across all statuses/priorities; counts consistent | 2026-12-12 |
+
+## Final validation status (2026-12-12)
+**Met (automated evidence):** AC-01..26, 27, 28, 33..36, 44, 47. **Met (smoke or grep only):** AC-29, 32, 38 (redirect only), 40, 41, 45, 46 (migrations + DB layer tests), 48 (endpoints respond).
+**Not verified:** AC-30 (guard tested at entity/DB level, not service level), **AC-31 (no test for missing default project)**, AC-37, AC-39, AC-42, AC-43 (need a browser/E2E run), AC-35 code-review part, AC-49 (log content not inspected), AC-52 (process).
+**Not met:** AC-50 — no Playwright E2E suite exists (install declined by the user); `npm run format:check` fails on `styles/globals.css`.
