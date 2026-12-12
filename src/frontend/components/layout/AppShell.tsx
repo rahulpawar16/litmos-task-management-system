@@ -1,28 +1,21 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import { NavLinks } from "./NavLinks";
 import styles from "./AppShell.module.css";
 
-/** Authenticated application shell: header with navigation and a content area. */
-export function AppShell({ children }: { children: ReactNode }) {
+interface AppShellProps {
+  sidebar: ReactNode;
+  header: ReactNode;
+  children: ReactNode;
+}
+
+/** Layout frame only: sidebar column + header/content column. Collapse behaviour is handled in the Sidebar. */
+export function AppShell({ sidebar, header, children }: AppShellProps) {
   return (
     <div className={styles.shell}>
-      <header className={styles.header}>
-        <Link href="/dashboard" className={styles.brand}>
-          Task Management
-        </Link>
-        <NavLinks />
-        {/* Wired to POST /bff/auth/logout in the authentication phase. */}
-        <button
-          type="button"
-          className={styles.signOut}
-          disabled
-          title="Available after authentication is implemented"
-        >
-          Sign out
-        </button>
-      </header>
-      <main className={styles.main}>{children}</main>
+      {sidebar}
+      <div className={styles.column}>
+        {header}
+        <main className={styles.main}>{children}</main>
+      </div>
     </div>
   );
 }

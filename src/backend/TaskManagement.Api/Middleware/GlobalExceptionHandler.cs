@@ -11,10 +11,18 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
+        if (exception is OperationCanceledException && httpContext.RequestAborted.IsCancellationRequested)
+        {
+            // Client went away; nothing to report and nobody to respond to.
+            return true;
+        }
+
         var (status, code, title) = exception switch
         {
             ValidationException => (StatusCodes.Status400BadRequest, "validation_failed", "Validation failed"),
             DomainRuleException => (StatusCodes.Status400BadRequest, "rule_violation", "Business rule violated"),
+            InvalidCredentialsException => (StatusCodes.Status401Unauthorized, "invalid_credentials", "Invalid credentials"),
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "unauthorized", "Unauthorized"),
             ForbiddenException => (StatusCodes.Status403Forbidden, "forbidden", "Forbidden"),
             NotFoundException => (StatusCodes.Status404NotFound, "not_found", "Not found"),
             ConflictException => (StatusCodes.Status409Conflict, "conflict", "Conflict"),
@@ -43,6 +51,7 @@ public sealed class GlobalExceptionHandler(IProblemDetailsService problemDetails
             problem.Extensions["errors"] = validation.Errors;
         }
 
+        ApiProblem.Decorate(httpContext, problem);
         httpContext.Response.StatusCode = status;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {

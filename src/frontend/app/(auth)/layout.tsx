@@ -11,7 +11,9 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         padding: "var(--space-4)",
       }}
     >
-      <div style={{ width: "100%", maxWidth: "26rem" }}>{children}</div>
+      <div className="card" style={{ width: "100%", maxWidth: "26rem" }}>
+        {children}
+      </div>
     </main>
   );
 }

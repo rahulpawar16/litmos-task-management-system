@@ -60,3 +60,55 @@ export interface ProblemDetails {
   errors?: Record<string, string[]>;
   traceId?: string;
 }
+
+/** Returned by the API to the BFF only; the BFF strips `accessToken`, the browser receives `{ user }`. */
+export interface LoginResponse {
+  accessToken: string;
+  expiresAtUtc: string;
+  user: UserResponse;
+}
+
+export interface BrowserLoginResponse {
+  user: UserResponse;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+/** Same fields for POST /api/auth/register and POST /api/users. */
+export interface RegisterRequest {
+  fullName: string;
+  email: string;
+  password: string;
+}
+export type CreateUserRequest = RegisterRequest;
+
+/** Create and update (PUT) share the same editable fields. */
+export interface TaskInput {
+  title: string;
+  description: string | null;
+  status: TaskStatus;
+  priority: TaskPriority;
+  assignedToUserId: number;
+}
+
+export interface UpdateTaskStatusRequest {
+  status: TaskStatus;
+}
+
+export type TaskSortBy = "createdDate" | "title" | "priority";
+export type SortDirection = "asc" | "desc";
+
+export interface TaskListQuery {
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  assignedToUserId?: number;
+  assignedToMe?: boolean;
+  projectType?: ProjectType;
+  sortBy?: TaskSortBy;
+  sortDir?: SortDirection;
+  page?: number;
+  pageSize?: number;
+}

@@ -2,26 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import styles from "./AppShell.module.css";
+import styles from "./Sidebar.module.css";
 
-// Route list only; which links a user may see is refined by role once authentication is wired (UI hint, not security).
-const links = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/tasks", label: "Tasks" },
-  { href: "/tasks/create", label: "New task" },
-  { href: "/users/create", label: "Add user" },
-] as const;
+export interface NavItem {
+  href: string;
+  label: string;
+}
 
-export function NavLinks() {
+interface NavLinksProps {
+  links: NavItem[];
+  onNavigate?: () => void;
+}
+
+export function NavLinks({ links, onNavigate }: NavLinksProps) {
   const pathname = usePathname();
 
-  // Longest matching link wins so "/tasks/create" does not also highlight "/tasks".
-  const active = [...links]
+  // Longest matching link wins; action links with a query string (e.g. "/tasks?new=1") are never
+  // highlighted so they do not compete with the section link for the same path.
+  const active = links
+    .filter((l) => !l.href.includes("?"))
     .sort((a, b) => b.href.length - a.href.length)
     .find((l) => pathname === l.href || pathname.startsWith(`${l.href}/`))?.href;
 
   return (
-    <nav aria-label="Main" className={styles.nav}>
+    <nav aria-label="Main">
       <ul className={styles.navList}>
         {links.map((link) => (
           <li key={link.href}>
@@ -29,6 +33,7 @@ export function NavLinks() {
               href={link.href}
               className={styles.navLink}
               aria-current={link.href === active ? "page" : undefined}
+              onClick={onNavigate}
             >
               {link.label}
             </Link>
