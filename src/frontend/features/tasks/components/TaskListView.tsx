@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ErrorMessage } from "@/components/common/ErrorMessage";
@@ -22,6 +22,7 @@ export function TaskListView() {
   const searchParams = useSearchParams();
   const query = parseTaskQuery(new URLSearchParams(searchParams.toString()));
   const [titleFilter, setTitleFilter] = useState("");
+  const filtersRef = useRef<HTMLDivElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const tasks = useTasks(query);
@@ -52,6 +53,21 @@ export function TaskListView() {
     tasks.reload();
   }
 
+  // The table header sticks just below the filter bar, whose height changes as controls wrap.
+  useEffect(() => {
+    const el = filtersRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const sync = () => root.style.setProperty("--filters-h", `${el.offsetHeight}px`);
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--filters-h");
+    };
+  }, []);
+
   const needle = titleFilter.trim().toLowerCase();
   const shown = tasks.data?.items.filter((t) => t.title.toLowerCase().includes(needle)) ?? [];
 
@@ -80,13 +96,15 @@ export function TaskListView() {
         onClose={() => setCreateOpen(false)}
         onCreated={handleCreated}
       />
-      <TaskFilters
-        query={query}
-        assignees={assignees.data ?? []}
-        titleFilter={titleFilter}
-        onTitleFilterChange={setTitleFilter}
-        onChange={(patch) => update(patch)}
-      />
+      <div ref={filtersRef} className="sticky top-0 z-20 bg-[var(--color-bg)] pb-3 pt-1">
+        <TaskFilters
+          query={query}
+          assignees={assignees.data ?? []}
+          titleFilter={titleFilter}
+          onTitleFilterChange={setTitleFilter}
+          onChange={(patch) => update(patch)}
+        />
+      </div>
       {tasks.isLoading ? (
         <Spinner label="Loading tasks…" />
       ) : tasks.error || !tasks.data ? (
@@ -111,7 +129,7 @@ export function TaskListView() {
               description="The filter only applies to the current page."
             />
           ) : (
-            <TaskTable tasks={shown} caption="Tasks" onDeleted={tasks.reload} />
+            <TaskTable tasks={shown} caption="Tasks" onChanged={tasks.reload} />
           )}
           <Pagination
             page={tasks.data.page}

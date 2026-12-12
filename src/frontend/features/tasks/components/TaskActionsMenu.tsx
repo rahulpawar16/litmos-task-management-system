@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
 
 interface TaskActionsMenuProps {
-  taskId: number;
   taskTitle: string;
   canEdit: boolean;
   canDelete: boolean;
+  onEdit: () => void;
   onDelete: () => void;
 }
 
@@ -17,10 +16,10 @@ interface TaskActionsMenuProps {
  * Hiding actions is cosmetic; the API enforces permissions.
  */
 export function TaskActionsMenu({
-  taskId,
   taskTitle,
   canEdit,
   canDelete,
+  onEdit,
   onDelete,
 }: TaskActionsMenuProps) {
   const [position, setPosition] = useState<{ top: number; right: number } | null>(null);
@@ -90,13 +89,17 @@ export function TaskActionsMenu({
           className="fixed z-30 w-40 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg ring-1 ring-black/5"
         >
           {canEdit ? (
-            <Link
-              href={`/tasks/${taskId}/edit`}
+            <button
+              type="button"
               role="menuitem"
-              className={`${itemClass} text-slate-700 no-underline`}
+              className={`${itemClass} text-slate-700`}
+              onClick={() => {
+                setPosition(null);
+                onEdit();
+              }}
             >
               Edit
-            </Link>
+            </button>
           ) : null}
           {canDelete ? (
             <button

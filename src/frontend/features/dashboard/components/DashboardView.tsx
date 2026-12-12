@@ -23,7 +23,7 @@ export function DashboardView() {
   );
 
   return (
-    <>
+    <div className="space-y-8 [&>header]:mb-0">
       <PageHeader title="Dashboard" description="Task summary for the team." />
       {summary.isLoading ? (
         <Spinner label="Loading summary…" />
@@ -34,8 +34,14 @@ export function DashboardView() {
         />
       ) : (
         <>
-          <section aria-labelledby="by-status">
-            <h2 id="by-status" className="mb-3 mt-8 text-lg font-semibold text-slate-800">
+          <section
+            aria-labelledby="by-status"
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <h2
+              id="by-status"
+              className="mb-4 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500"
+            >
               Tasks by status
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -63,8 +69,14 @@ export function DashboardView() {
               />
             </div>
           </section>
-          <section aria-labelledby="by-priority">
-            <h2 id="by-priority" className="mb-3 mt-8 text-lg font-semibold text-slate-800">
+          <section
+            aria-labelledby="by-priority"
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <h2
+              id="by-priority"
+              className="mb-4 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500"
+            >
               Tasks by priority
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -90,8 +102,14 @@ export function DashboardView() {
               />
             </div>
           </section>
-          <section aria-labelledby="by-type">
-            <h2 id="by-type" className="mb-3 mt-8 text-lg font-semibold text-slate-800">
+          <section
+            aria-labelledby="by-type"
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+          >
+            <h2
+              id="by-type"
+              className="mb-4 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500"
+            >
               Billable vs Non-Billable
             </h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -110,7 +128,10 @@ export function DashboardView() {
         </>
       )}
       <section aria-labelledby="my-tasks">
-        <h2 id="my-tasks" className="mb-3 mt-8 text-lg font-semibold text-slate-800">
+        <h2
+          id="my-tasks"
+          className="mb-4 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-500"
+        >
           My tasks
         </h2>
         {mine.isLoading ? (
@@ -130,7 +151,7 @@ export function DashboardView() {
             <TaskTable
               tasks={mine.data.items}
               caption="My most recent tasks"
-              onDeleted={() => {
+              onChanged={() => {
                 mine.reload();
                 summary.reload();
               }}
@@ -141,6 +162,6 @@ export function DashboardView() {
           </>
         )}
       </section>
-    </>
+    </div>
   );
 }

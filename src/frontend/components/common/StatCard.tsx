@@ -7,7 +7,7 @@ interface StatCardProps {
 }
 
 const base =
-  "flex flex-col gap-1 rounded-xl border border-slate-200 bg-white p-4 text-slate-900 no-underline shadow-sm";
+  "flex flex-col gap-1 rounded-lg border border-slate-200 bg-slate-50 p-4 text-slate-900 no-underline";
 
 export function StatCard({ label, value, href }: StatCardProps) {
   const body = (
@@ -19,7 +19,7 @@ export function StatCard({ label, value, href }: StatCardProps) {
   return href ? (
     <Link
       href={href}
-      className={`${base} transition hover:-translate-y-0.5 hover:border-blue-500 hover:shadow-md`}
+      className={`${base} transition hover:-translate-y-0.5 hover:border-blue-500 hover:bg-white hover:shadow-md`}
     >
       {body}
     </Link>
