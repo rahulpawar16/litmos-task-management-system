@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | **DRAFT — awaiting approval** (no architecture or code until approved) |
+| Status | **APPROVED** — all recommended defaults in §9 accepted. Architecture design: `docs/architecture/` |
 | Date | 2026-12-12 |
 | Repository state | Greenfield (only `README.md` + initial commit) |
 | Companion docs | Functional-Requirements, Non-Functional-Requirements, Business-Rules, User-Roles-and-Permissions, User-Flows, Acceptance-Criteria (same folder) |
