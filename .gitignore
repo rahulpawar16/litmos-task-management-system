@@ -1,0 +1,36 @@
+# Secrets and environment (never commit)
+.env
+.env.*
+!.env.example
+secrets.json
+*.pfx
+*.pem
+*.key
+appsettings.*.local.json
+
+# Claude Code personal overrides
+.claude/settings.local.json
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+*.log
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
