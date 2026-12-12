@@ -2,7 +2,14 @@
 
 Date: 2026-12-12 · Method: read-only inspection (no installs, upgrades, system changes, or database changes). Details: [Tool-Versions.md](Tool-Versions.md), [Dependencies.md](Dependencies.md), [Setup-Instructions.md](Setup-Instructions.md).
 
-## 1. Verdict: **NOT READY to scaffold — 3 blockers, all small**
+## 0. Update (after SQL Server reinstall)
+
+- A new instance **`.\SQLEXPRESS2022`** (SQL Server 2022 Express 16.0.1000.6) now exists and is the project instance. The signed-in Windows login is **sysadmin and dbcreator** there (verified: `IS_SRVROLEMEMBER` = 1, create-database permission = 1); it contains only system databases.
+- **B1 resolved:** .NET SDK 10.0.405 + ASP.NET Core 10.0.16 installed. **B2 resolved:** `dotnet-ef` 10.0.16 local tool (`dotnet-tools.json`).
+- **B3 resolved** via the new instance (the old `.\SQLEXPRESS` instance is untouched and unused by this project).
+- **Status: READY for scaffolding.** No database has been created yet.
+
+## 1. Verdict (original, before updates): **NOT READY to scaffold — 3 blockers, all small**
 
 | # | Blocker | Fix | Needs approval |
 |---|---------|-----|----------------|
@@ -31,7 +38,7 @@ No Vite, no React Router.
 | File | Committed | Contents |
 |------|-----------|----------|
 | `src/backend/TaskManagement.Api/appsettings.json` | yes | non-secret defaults (Jwt issuer/audience/lifetime, DefaultProject config, logging) |
-| `appsettings.Development.json` | yes | connection string `Server=.\SQLEXPRESS;Database=TaskManagement_Dev;Integrated Security=true;TrustServerCertificate=true;` — no secrets (Windows auth) |
+| `appsettings.Development.json` | yes | connection string `Server=.\SQLEXPRESS2022;Database=TaskManagement_Dev;Integrated Security=true;TrustServerCertificate=true;` — no secrets (Windows auth) |
 | User secrets (`dotnet user-secrets`) | **never** (stored in your profile) | `Jwt:SigningKey`, `Bootstrap:*`, `Seed:DemoUserPassword` |
 | Environment variables (non-dev) | never | same keys, `__` separators |
 | `src/frontend/.env.example` | yes | `BACKEND_BASE_URL`, `SESSION_COOKIE_NAME` placeholders |
@@ -40,7 +47,7 @@ No Vite, no React Router.
 `.gitignore` already excludes `.env*` (except `.env.example`), `secrets.json`, keys, `bin/obj/node_modules/.next`.
 
 ## 5. Database Plan (nothing created yet)
-- Instance `.\SQLEXPRESS`, dev DB `TaskManagement_Dev`, test DBs `TaskManagement_Test_<guid>` (created/dropped by integration tests). Existing databases (BluePrism_Dev, ScapeIQ, ScapeIQMVP, sparkCheck, SparkCheck_Dev) are never touched.
+- Instance `.\SQLEXPRESS2022`, dev DB `TaskManagement_Dev`, test DBs `TaskManagement_Test_<guid>` (created/dropped by integration tests). Existing databases (BluePrism_Dev, ScapeIQ, ScapeIQMVP, sparkCheck, SparkCheck_Dev) are never touched.
 - Sequence once B1–B3 are done and you approve: `--migrate` (apply reviewed migration) → `--seed` (creates the single default project from `DefaultProject:*` config; demo data in Development) → `/health` confirms exactly one default project.
 - I will **not** create or drop any database without your explicit approval.
 

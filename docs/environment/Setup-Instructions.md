@@ -3,7 +3,7 @@
 Run **nothing here until approved.** Each step states whether it needs approval (✋) and what it changes. Commands are PowerShell, run from the repository root unless stated.
 
 ## 0. Prerequisites already satisfied
-Git, Node 26.14.0, npm 11.21.3, VS Code, SSMS 20, SQL Server 2022 Express (`.\SQLEXPRESS`), winget.
+Git, Node 26.14.0, npm 11.21.3, VS Code, SSMS 20, SQL Server 2022 Express (`.\SQLEXPRESS2022`), winget.
 
 ## 1. Install the .NET 10 SDK ✋ (installs a tool machine-wide, side-by-side)
 Adds SDK 10.0.405 next to 9.0.302; nothing existing is upgraded or removed. Also supplies the missing ASP.NET Core 10 runtime.
@@ -35,7 +35,7 @@ ALTER SERVER ROLE [dbcreator] ADD MEMBER [<DOMAIN_OR_MACHINE>\<your-windows-user
 ```
 This lets you create/drop only databases you own (dev + test DBs); it does not touch other databases. Verify:
 ```powershell
-sqlcmd -S ".\SQLEXPRESS" -E -C -Q "SELECT IS_SRVROLEMEMBER('dbcreator')"
+sqlcmd -S ".\SQLEXPRESS2022" -E -C -Q "SELECT IS_SRVROLEMEMBER('dbcreator')"
 ```
 Expected `1`.
 
@@ -58,7 +58,7 @@ No database is created until you approve the actual creation step in the scaffol
 `appsettings.Development.json` (committed, **no secrets**)
 ```json
 {
-  "ConnectionStrings": { "Default": "Server=.\\SQLEXPRESS;Database=TaskManagement_Dev;Integrated Security=true;TrustServerCertificate=true;" },
+  "ConnectionStrings": { "Default": "Server=.\\SQLEXPRESS2022;Database=TaskManagement_Dev;Integrated Security=true;TrustServerCertificate=true;" },
   "Logging": { "LogLevel": { "Default": "Debug" } }
 }
 ```
@@ -106,7 +106,7 @@ Then project references per the layer rules, package references per Dependencies
 ```powershell
 git --version; node -v; npm -v
 dotnet --list-sdks; dotnet ef --version
-sqlcmd -S ".\SQLEXPRESS" -E -C -Q "SELECT SERVERPROPERTY('ProductVersion'), IS_SRVROLEMEMBER('dbcreator')"
+sqlcmd -S ".\SQLEXPRESS2022" -E -C -Q "SELECT SERVERPROPERTY('ProductVersion'), IS_SRVROLEMEMBER('dbcreator')"
 dotnet build TaskManagement.sln
 cd src/frontend; npm run lint; npm run typecheck; npm run build
 ```
