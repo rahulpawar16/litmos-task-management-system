@@ -68,6 +68,12 @@ if (allowedOrigins.Length > 0)
 
 var app = builder.Build();
 
+if (TaskManagement.Api.DatabaseCommands.IsDatabaseCommand(args))
+{
+    await TaskManagement.Api.DatabaseCommands.RunAsync(app, args);
+    return;
+}
+
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

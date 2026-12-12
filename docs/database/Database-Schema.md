@@ -1,5 +1,11 @@
 # Database Schema (SQL Server)
 
+> **Amendment (database layer implementation):** enum columns are stored as `tinyint` with stable numeric values
+> and `CK_` constraints over those numbers (`Role`, `ProjectType`, `Status`, `Priority`), not as `nvarchar(20)` names as
+> tables below show. The API still exposes the names as strings. The authoritative, implemented schema, enum map and
+> ER diagram are in [Database-Implementation.md](Database-Implementation.md). Everything else here is unchanged.
+
+
 Authoritative target schema for the first migration. Types are what EF configurations must produce. `PK` primary key · `FK` foreign key · `NN` NOT NULL · `UQ` unique.
 
 Defaults: `CreatedDate`/`ModifiedDate` = `SYSUTCDATETIME()`; booleans default as listed. Application code also sets the values (via `TimeProvider`) so defaults are a safety net.

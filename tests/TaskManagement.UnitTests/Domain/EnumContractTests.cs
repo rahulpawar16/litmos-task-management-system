@@ -2,22 +2,32 @@ using TaskManagement.Domain.Enums;
 
 namespace TaskManagement.UnitTests.Domain;
 
-/// <summary>Guards the approved enum values (PRD C1/Q1): they are persisted and exposed as strings.</summary>
+/// <summary>
+/// Guards the approved enum values and their STABLE numeric storage values (tinyint column + CHECK constraints).
+/// If one of these fails, a persisted-data contract is being broken: add a migration instead of renumbering.
+/// </summary>
 public class EnumContractTests
 {
     [Fact]
-    public void TaskItemStatus_HasApprovedValuesInOrder() =>
-        Assert.Equal(["Backlog", "ToDo", "InProgress", "Done"], Enum.GetNames<TaskItemStatus>());
+    public void TaskItemStatus_HasApprovedNamesAndStableNumbers() =>
+        Assert.Equal(
+            [("Backlog", 1), ("ToDo", 2), ("InProgress", 3), ("Done", 4)],
+            Pairs<TaskItemStatus>());
 
     [Fact]
-    public void TaskPriority_IsOrderedByAscendingSeverity() =>
-        Assert.Equal(["Low", "Medium", "High", "Critical"], Enum.GetNames<TaskPriority>());
+    public void TaskPriority_IsOrderedByAscendingSeverityWithStableNumbers() =>
+        Assert.Equal(
+            [("Low", 1), ("Medium", 2), ("High", 3), ("Critical", 4)],
+            Pairs<TaskPriority>());
 
     [Fact]
-    public void ProjectType_HasBillableAndNonBillable() =>
-        Assert.Equal(["Billable", "NonBillable"], Enum.GetNames<ProjectType>());
+    public void ProjectType_HasBillableAndNonBillableWithStableNumbers() =>
+        Assert.Equal([("Billable", 1), ("NonBillable", 2)], Pairs<ProjectType>());
 
     [Fact]
-    public void UserRole_HasUserAndAdmin() =>
-        Assert.Equal(["User", "Admin"], Enum.GetNames<UserRole>());
+    public void UserRole_HasUserAndAdminWithStableNumbers() =>
+        Assert.Equal([("User", 1), ("Admin", 2)], Pairs<UserRole>());
+
+    private static (string Name, int Value)[] Pairs<TEnum>() where TEnum : struct, Enum =>
+        [.. Enum.GetValues<TEnum>().Select(v => (v.ToString(), Convert.ToInt32(v)))];
 }
