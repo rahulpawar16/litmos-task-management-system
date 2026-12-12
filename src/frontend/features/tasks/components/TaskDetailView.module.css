@@ -1,0 +1,47 @@
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-1) var(--space-6);
+  margin: 0;
+}
+.grid dt {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-muted);
+  margin-top: var(--space-3);
+}
+.grid dd {
+  margin: 0;
+}
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: 10rem 1fr;
+    align-items: center;
+  }
+  .grid dt,
+  .grid dd {
+    margin-top: 0;
+    padding: var(--space-2) 0;
+  }
+}
+.statusCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.select {
+  font: inherit;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.description {
+  white-space: pre-wrap;
+}
+.banner {
+  margin-bottom: var(--space-4);
+}

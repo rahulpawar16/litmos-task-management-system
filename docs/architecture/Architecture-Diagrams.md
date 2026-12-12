@@ -80,7 +80,7 @@ sequenceDiagram
   participant API as TasksController/TaskService
   participant DP as DefaultProjectService
   participant DB as SQL Server
-  U->>FE: open /tasks/create
+  U->>FE: click "New task" on /tasks (opens create modal)
   FE->>API: GET /api/users/lookup
   API-->>FE: active users (assignee list, default = self)
   U->>FE: submit {title, description, status, priority, assignedToUserId}

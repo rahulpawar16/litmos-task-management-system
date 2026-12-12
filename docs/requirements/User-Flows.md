@@ -31,7 +31,7 @@ Flows assume the recommended defaults in PRD §9. Alt = alternative/error path.
 - Alt: no matches → empty state with "Clear filters".
 
 ## F6. Create task
-1. User clicks "New task" → `/tasks/create`.
+1. User clicks "New task" → a create-task modal opens on `/tasks` (no separate route).
 2. Form: Title, Description, Status (default ToDo), Priority (default Medium), Assignee (dropdown from lookup; defaults to self). **No project field.**
 3. Submit → `POST /api/tasks` → redirect to `/tasks/{id}`.
 - Alt: validation errors inline; assignee became inactive → 400 message; network error → banner, form data retained.

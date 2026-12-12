@@ -91,3 +91,11 @@ Test levels: **U** = xUnit unit, **I** = integration, **E** = end-to-end, **J** 
 | AC | Command run | Result | Date |
 |----|-------------|--------|------|
 | — | — | — | — |
+| AC-01, 02, 03, 04, 05, 07 | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~AuthEndpointTests"` (throw-away DB, WebApplicationFactory) | Passed 15, Failed 0, Skipped 0 (I level only; AC-01 U level not run here) | 2026-12-12 |
+| AC-02, 08, 09 | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~UsersEndpointTests"` | Passed (part of full run below: 142/142) | 2026-12-12 |
+| AC-06, 29 (API 404 only), 47 (ProblemDetails shape only) | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~AuthorizationTests"` | Passed (part of full run: 142/142); no-token, expired, bad-signature, malformed, inactive-user and unknown-user tokens all 401 on all 10 protected endpoints | 2026-12-12 |
+| AC-10..21 | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~TaskEndpointTests"` | Passed (part of full run: 142/142) | 2026-12-12 |
+| AC-19, 22..26, 16 (NonBillable) | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~TaskListTests"` | Passed (part of full run: 142/142) | 2026-12-12 |
+| AC-33, 34, 35 (I part; M code review not done by QA), 36 | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~TaskSummary"` | Passed (part of full run: 142/142) | 2026-12-12 |
+| Rate limiting (not an AC) | `dotnet test tests/TaskManagement.IntegrationTests --filter "FullyQualifiedName~RateLimitTests"` | Passed: 4th login in the window returns 429 `rate_limited` with Retry-After | 2026-12-12 |
+| AC-50 (backend portion only) | `dotnet test TaskManagement.sln` | UnitTests: Passed 14, Failed 0, Skipped 0. IntegrationTests: Passed 142, Failed 0, Skipped 0. No `TaskManagement_Test_*` databases left. npm/E2E not run | 2026-12-12 |

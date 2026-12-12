@@ -87,7 +87,7 @@ Dashboard (`/dashboard`) renders: total active, To Do, In Progress, Completed (a
 | `/register` | Self-registration form | Public [A2] |
 | `/dashboard` | Summary tiles | Authenticated |
 | `/tasks` | List with filter/sort/paging; link to create/detail | Authenticated |
-| `/tasks/create` | Create form (no project field) | Authenticated |
+| `/tasks` (modal, `?new=1`) | Create-task form in a modal on the list page (no project field); no separate `/tasks/create` route | Authenticated |
 | `/tasks/[id]` | Detail, quick status change, delete (if permitted) | Authenticated |
 | `/tasks/[id]/edit` | Edit form | Authenticated + permitted [A6] |
 | `/users/create` | Simple add-user form | Admin [A3] |

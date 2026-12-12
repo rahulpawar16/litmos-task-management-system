@@ -76,7 +76,7 @@ Feature services (`taskService.getTasks(query)`, `createTask(dto)`, …) are thi
 | `/register` | `RegisterForm` | `POST /api/auth/register` → redirect to `/login` |
 | `/dashboard` | summary cards | `GET /api/tasks/summary` |
 | `/tasks` | `TaskFilters`, `TaskTable`, `Pagination` | `GET /api/tasks?...` |
-| `/tasks/create` | `TaskForm` (no project field), assignee select | `GET /api/users/lookup`, `POST /api/tasks` |
+| `/tasks` (New task modal, `?new=1`) | `TaskForm` in a modal (no project field), assignee select | `GET /api/users/lookup`, `POST /api/tasks` |
 | `/tasks/[id]` | `TaskDetail`, status control, delete dialog | `GET`, `PATCH …/status`, `DELETE` |
 | `/tasks/[id]/edit` | `TaskForm` prefilled | `GET`, `PUT` |
 | `/users/create` | `AddUserForm` | `POST /api/users` |
