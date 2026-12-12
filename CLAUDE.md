@@ -99,7 +99,7 @@ dotnet run --project src/backend/TaskManagement.Api
 cd src/frontend; npm run lint; npm run typecheck; npm test; npm run build; npm run dev
 cd tests/e2e; npm run e2e
 ```
-The frontend/E2E scripts and the solution do not exist yet; they are created in the scaffolding phase.
+The solution and frontend scripts exist (scaffold phase done); `tests/e2e` (Playwright) does not exist yet. Next.js 16 names the route-gating file `proxy.ts` (formerly `middleware.ts`) — use `proxy.ts` in the authentication phase.
 
 ## 16. Testing Standards
 xUnit unit tests with hand-written fakes (no mocking library); integration tests with `WebApplicationFactory` and a throw-away SQL Server database (never the dev DB); Jest for **exactly two** components (`StatusBadge`, `TaskForm`); Playwright for E2E. Run the smallest relevant test first, then the full suite before declaring a phase done. Record evidence (command + result) in `docs/requirements/Acceptance-Criteria.md`. Detail: `.claude/rules/testing.md`.
